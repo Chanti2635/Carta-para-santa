@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123b2b">
+  <title>Una carta para Santa 🎅</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Inicio">🎄 Una carta para Santa</a>
+    <span class="season">La magia de la Navidad ✨</span>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <p class="eyebrow">✦ El Polo Norte te espera ✦</p>
+        <h1>Esta Navidad,<br><span>escribe tu deseo.</span></h1>
+        <p class="intro">Prepara una carta especial para Santa. Cuéntale cómo estuvo tu año y qué te gustaría encontrar bajo el árbol.</p>
+        <a class="cta" href="#crear">✉️ Escribir mi carta</a>
+        <p class="tiny-note">Un poquito de magia, hecha por ti.</p>
+      </div>
+      <div class="hero-art" aria-label="Ilustración navideña">
+        <div class="moon">✦</div>
+        <div class="tree">🎄</div>
+        <div class="gift gift-one">🎁</div>
+        <div class="gift gift-two">🎁</div>
+        <div class="star star-one">✧</div><div class="star star-two">✦</div>
+        <div class="snowman">☃️</div>
+      </div>
+    </section>
+
+    <section class="creator" id="crear">
+      <div class="section-heading">
+        <p class="eyebrow">TU MOMENTO NAVIDEÑO</p>
+        <h2>Vamos a crear tu carta</h2>
+        <p>Completa los espacios y mira cómo tu carta cobra vida.</p>
+      </div>
+
+      <div class="workspace">
+        <form id="letterForm" class="form-card">
+          <label for="name">¿Cómo te llamas?</label>
+          <input id="name" name="name" maxlength="50" placeholder="Tu nombre" required>
+
+          <label for="age">¿Cuántos años tienes? <span>(opcional)</span></label>
+          <input id="age" name="age" type="number" min="1" max="120" placeholder="Tu edad">
+
+          <label for="greeting">¿Cómo quieres saludar a Santa?</label>
+          <select id="greeting">
+            <option>Querido Santa</option>
+            <option>¡Hola, Santa Claus!</option>
+            <option>Querido Papá Noel</option>
+            <option>Hola, Santa y sus renos</option>
+          </select>
+
+          <label for="message">Escribe tu carta</label>
+          <textarea id="message" rows="6" maxlength="1500" placeholder="Este año me he esforzado mucho en..." required></textarea>
+
+          <div class="gift-heading">
+            <label for="giftInput">Mi lista de deseos 🎁</label>
+            <span class="small">Agrega hasta 8 ideas</span>
+          </div>
+          <div class="gift-entry">
+            <input id="giftInput" maxlength="80" placeholder="Un regalo que me gustaría...">
+            <button type="button" id="addGift" class="add-btn">Agregar</button>
+          </div>
+          <ul id="giftList" class="gift-list"></ul>
+
+          <label for="theme">Elige el estilo de tu carta</label>
+          <select id="theme">
+            <option value="classic">Clásico navideño ❤️</option>
+            <option value="winter">Noche de invierno ❄️</option>
+            <option value="candy">Dulce Navidad 🍬</option>
+          </select>
+
+          <button type="submit" class="cta full">✨ Crear mi carta</button>
+          <p class="privacy-note">Tu carta se crea en este dispositivo. No se envía a Santa ni se guarda en un servidor.</p>
+        </form>
+
+        <article class="letter classic" id="preview">
+          <div class="letter-top">✦ ✧ ✦</div>
+          <p class="letter-date">Una carta desde aquí, hasta el Polo Norte</p>
+          <h3 id="previewGreeting">Querido Santa</h3>
+          <p class="letter-to" id="previewName">¡Hola! Aquí va tu nombre.</p>
+          <p class="letter-message" id="previewMessage">Tu carta aparecerá aquí mientras la escribes. Cuéntale a Santa tus deseos y las cosas bonitas que viviste este año.</p>
+          <div id="previewGifts" class="preview-gifts"></div>
+          <p class="letter-signoff">Con cariño,</p>
+          <p class="signature" id="previewSignature">Tu nombre ✍️</p>
+          <div class="letter-bottom">🎄 Hecho con magia navideña 🎁</div>
+        </article>
+      </div>
+      <div class="actions">
+        <button id="download" class="secondary-btn">⬇️ Descargar carta</button>
+        <button id="print" class="secondary-btn">🖨️ Imprimir / Guardar PDF</button>
+        <button id="reset" class="text-btn">Empezar de nuevo</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Hecha con cariño y un poquito de magia navideña <span>❄️ 🎅 ❄️</span></footer>
+  <script src="script.js"></script>
+</body>
+</html>
