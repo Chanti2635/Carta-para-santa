@@ -1,27 +1,47 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel de administración</title>
+  <title>Panel de Santa | Administración</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
       padding: 25px 15px;
-      background: #f5f5ef;
+      background: #f5f1e9;
       color: #30332f;
       font-family: Arial, sans-serif;
     }
 
     .container {
-      max-width: 850px;
-      margin: 35px auto;
+      max-width: 900px;
+      margin: 25px auto;
     }
 
-    h1, h2 { color: #174b3b; }
+    header {
+      text-align: center;
+      padding: 25px 15px;
+      background: #174b3b;
+      color: white;
+      border-radius: 15px;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      color: #fff;
+      font-family: Georgia, serif;
+      margin: 0 0 8px;
+    }
+
+    header p { color: #e6dfc9; margin: 0; }
+
+    h2 { color: #174b3b; }
 
     .panel {
       padding: 25px;
@@ -48,6 +68,7 @@
       color: white;
       cursor: pointer;
       font-size: 14px;
+      font-weight: bold;
     }
 
     button:disabled {
@@ -55,20 +76,35 @@
       cursor: not-allowed;
     }
 
+    button:hover:not(:disabled) { opacity: .85; }
+
     .delete-button { background: #a52d38; }
+    .secondary { background: #e9e5da; color: #30332f; }
 
     .letter {
-      padding: 18px;
+      padding: 22px;
       border: 1px solid #e6e6dd;
-      border-radius: 10px;
+      border-radius: 12px;
       margin: 15px 0;
       overflow-wrap: anywhere;
+      background: #fffefa;
+    }
+
+    .letter h2 {
+      font-family: Georgia, serif;
+      margin-top: 0;
     }
 
     .letter p { line-height: 1.6; }
+
     .muted { color: #777; font-size: 13px; }
-    .hidden { display: none; }
-    #mensajeEstado { margin-top: 12px; }
+    .hidden { display: none !important; }
+
+    #mensajeLogin, #mensajeEstado {
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -76,204 +112,358 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+
+    .acciones {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .deseos {
+      padding-left: 22px;
+      line-height: 1.8;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px;
+      color: #777;
+    }
+
+    footer {
+      text-align: center;
+      color: #888;
+      font-size: 12px;
+      padding: 20px;
+    }
   </style>
 </head>
 
 <body>
-  <main class="container">
-    <section id="loginPanel" class="panel">
-      <h1>Panel de administración 🎄</h1>
-      <p>Inicia sesión para consultar las cartas recibidas.</p>
 
-      <form id="loginForm">
-        <label for="correo">Correo electrónico</label>
-        <input id="correo" type="email" autocomplete="username" required>
+<main class="container">
 
-        <label for="contrasena">Contraseña</label>
-        <input id="contrasena" type="password"
-          autocomplete="current-password" required>
+  <header>
+    <h1>🎄 Una carta para Santa</h1>
+    <p>Panel privado de administración</p>
+  </header>
 
-        <button id="loginBtn" type="submit">Iniciar sesión</button>
-      </form>
+  <!-- LOGIN -->
+  <section id="loginPanel" class="panel">
+    <h2>Acceso de administrador</h2>
+    <p>Inicia sesión para consultar las cartas recibidas.</p>
 
-      <p id="mensajeLogin" class="muted"></p>
-    </section>
+    <form id="loginForm">
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" type="email"
+        autocomplete="username" required>
 
-    <section id="dashboard" class="hidden">
-      <div class="panel">
-        <div class="topbar">
-          <div>
-            <h1>Cartas recibidas</h1>
-            <p class="muted">Este panel es privado.</p>
-          </div>
-          <button id="cerrarSesionBtn">Cerrar sesión</button>
+      <label for="contrasena">Contraseña</label>
+      <input id="contrasena" type="password"
+        autocomplete="current-password" required>
+
+      <button id="loginBtn" type="submit">
+        Iniciar sesión
+      </button>
+    </form>
+
+    <p id="mensajeLogin" class="muted" role="status"></p>
+  </section>
+
+  <!-- ADMINISTRACIÓN -->
+  <section id="dashboard" class="hidden">
+
+    <div class="panel">
+      <div class="topbar">
+        <div>
+          <h2>Cartas recibidas 🎁</h2>
+          <p class="muted">Consulta y administra las cartas.</p>
         </div>
 
-        <h2 id="contador">Cartas: 0</h2>
-        <button id="actualizarBtn">Actualizar cartas</button>
-        <p id="mensajeEstado" class="muted"></p>
+        <div class="acciones">
+          <button id="actualizarBtn" class="secondary">
+            ↻ Actualizar
+          </button>
+
+          <button id="cerrarSesionBtn" class="secondary">
+            Cerrar sesión
+          </button>
+        </div>
       </div>
 
-      <div id="listaCartas"></div>
-    </section>
-  </main>
+      <h2 id="contador">Cartas: 0</h2>
+      <p id="mensajeEstado" class="muted" role="status"></p>
+    </div>
 
-  <script>
-    const SUPABASE_URL = "https://yaovxwbmyrzgemrciupf.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_Q8uFjhhojcHQ3ubEzOL9og_NysaY9eY";
+    <div id="listaCartas"></div>
 
-    const cliente = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+  </section>
 
-    const loginPanel = document.getElementById("loginPanel");
-    const dashboard = document.getElementById("dashboard");
-    const loginForm = document.getElementById("loginForm");
-    const mensajeLogin = document.getElementById("mensajeLogin");
-    const listaCartas = document.getElementById("listaCartas");
-    const contador = document.getElementById("contador");
-    const mensajeEstado = document.getElementById("mensajeEstado");
+</main>
 
-    function mostrarPanel(autenticado) {
-      loginPanel.classList.toggle("hidden", autenticado);
-      dashboard.classList.toggle("hidden", !autenticado);
-    }
+<footer>
+  Una carta para Santa · Panel de administración
+</footer>
 
-    function agregarTexto(contenedor, etiqueta, valor) {
-      const elemento = document.createElement(etiqueta);
-      elemento.textContent = valor ?? "";
-      contenedor.appendChild(elemento);
-      return elemento;
-    }
+<script>
+  // CONEXIÓN SUPABASE
+  const SUPABASE_URL =
+    "https://yaovxwbmyrzgemrciupf.supabase.co";
 
-    async function cargarCartas() {
-      mensajeEstado.textContent = "Cargando cartas...";
-      listaCartas.replaceChildren();
+  const SUPABASE_KEY =
+    "sb_publishable_Q8uFjhhojcHQ3ubEzOL9og_NysaY9eY";
 
-      const { data, error } = await cliente
-        .from("cartas")
-        .select("*")
-        .order("creada_en", { ascending: false });
+  const cliente = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
-      if (error) {
-        console.error(error);
-        mensajeEstado.textContent =
-          "No se pudieron cargar las cartas. Revisa los permisos.";
-        return;
+  // ELEMENTOS
+  const loginPanel = document.getElementById("loginPanel");
+  const dashboard = document.getElementById("dashboard");
+  const loginForm = document.getElementById("loginForm");
+  const mensajeLogin = document.getElementById("mensajeLogin");
+  const mensajeEstado = document.getElementById("mensajeEstado");
+  const listaCartas = document.getElementById("listaCartas");
+  const contador = document.getElementById("contador");
+
+  function mostrarPanel(autenticado) {
+    loginPanel.classList.toggle("hidden", autenticado);
+    dashboard.classList.toggle("hidden", !autenticado);
+  }
+
+  function agregarTexto(contenedor, etiqueta, valor) {
+    const elemento = document.createElement(etiqueta);
+    elemento.textContent = valor ?? "";
+    contenedor.appendChild(elemento);
+    return elemento;
+  }
+
+  function obtenerDeseos(valor) {
+    if (Array.isArray(valor)) return valor;
+
+    if (typeof valor === "string") {
+      try {
+        const resultado = JSON.parse(valor);
+        return Array.isArray(resultado) ? resultado : [];
+      } catch {
+        return valor.trim() ? [valor] : [];
       }
+    }
 
-      contador.textContent = "Cartas: " + data.length;
+    return [];
+  }
+
+  // CARGAR CARTAS
+  async function cargarCartas() {
+    listaCartas.replaceChildren();
+    contador.textContent = "Cartas: ...";
+    mensajeEstado.textContent = "Cargando cartas...";
+
+    const { data: sesionData, error: sesionError } =
+      await cliente.auth.getSession();
+
+    if (sesionError || !sesionData.session) {
+      mostrarPanel(false);
+      mensajeEstado.textContent = "Tu sesión terminó. Inicia sesión nuevamente.";
+      return;
+    }
+
+    const { data, error } = await cliente
+      .from("cartas")
+      .select("id, nombre, saludo, mensaje, deseos, tema, creada_en")
+      .order("creada_en", { ascending: false });
+
+    if (error) {
+      console.error("Error al cargar:", error);
+      contador.textContent = "No se pudieron cargar las cartas.";
       mensajeEstado.textContent =
-        data.length ? "Cartas cargadas correctamente." : "Todavía no hay cartas.";
-
-      data.forEach(carta => {
-        const tarjeta = document.createElement("article");
-        tarjeta.className = "panel letter";
-
-        agregarTexto(tarjeta, "h2", carta.nombre);
-        agregarTexto(tarjeta, "p", carta.saludo);
-        agregarTexto(tarjeta, "p", carta.mensaje);
-
-        const tituloDeseos = agregarTexto(tarjeta, "strong", "Lista de deseos");
-        tituloDeseos.style.display = "block";
-
-        const lista = document.createElement("ul");
-        (Array.isArray(carta.deseos) ? carta.deseos : []).forEach(deseo => {
-          agregarTexto(lista, "li", deseo);
-        });
-        tarjeta.appendChild(lista);
-
-        agregarTexto(tarjeta, "p", "Diseño: " + (carta.tema || "clásico"));
-
-        const fecha = carta.creada_en
-          ? new Date(carta.creada_en).toLocaleString("es-MX")
-          : "Fecha no disponible";
-
-        const fechaElemento = agregarTexto(tarjeta, "p", "Recibida: " + fecha);
-        fechaElemento.className = "muted";
-
-        const botonEliminar = document.createElement("button");
-        botonEliminar.textContent = "Eliminar carta";
-        botonEliminar.className = "delete-button";
-
-        botonEliminar.addEventListener("click", async () => {
-          if (!confirm("¿Seguro que quieres eliminar esta carta?")) return;
-
-          botonEliminar.disabled = true;
-
-          const { error: errorEliminar } = await cliente
-            .from("cartas")
-            .delete()
-            .eq("id", carta.id);
-
-          if (errorEliminar) {
-            console.error(errorEliminar);
-            alert("No se pudo eliminar la carta.");
-            botonEliminar.disabled = false;
-            return;
-          }
-
-          await cargarCartas();
-        });
-
-        tarjeta.appendChild(botonEliminar);
-        listaCartas.appendChild(tarjeta);
-      });
+        "Error: " + error.message;
+      return;
     }
 
-    loginForm.addEventListener("submit", async event => {
-      event.preventDefault();
+    contador.textContent =
+      "Cartas recibidas: " + data.length;
 
-      const boton = document.getElementById("loginBtn");
-      boton.disabled = true;
-      mensajeLogin.textContent = "Iniciando sesión...";
+    mensajeEstado.textContent =
+      data.length > 0
+        ? "Cartas cargadas correctamente."
+        : "Todavía no hay cartas recibidas.";
 
-      const correo = document.getElementById("correo").value;
-      const contrasena = document.getElementById("contrasena").value;
+    if (data.length === 0) {
+      const vacio = document.createElement("div");
+      vacio.className = "panel empty";
+      vacio.textContent = "🎅 Todavía no hay cartas.";
+      listaCartas.appendChild(vacio);
+      return;
+    }
 
-      const { error } = await cliente.auth.signInWithPassword({
-        email: correo,
-        password: contrasena
-      });
+    data.forEach(carta => {
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "panel letter";
 
-      boton.disabled = false;
+      agregarTexto(
+        tarjeta,
+        "h2",
+        "🎁 Carta de " + (carta.nombre || "Sin nombre")
+      );
 
-      if (error) {
-        mensajeLogin.textContent =
-          "No se pudo iniciar sesión. Revisa tu correo y contraseña.";
-        return;
+      const fecha = carta.creada_en
+        ? new Date(carta.creada_en).toLocaleString("es-MX")
+        : "Fecha no disponible";
+
+      const fechaElemento = agregarTexto(
+        tarjeta,
+        "p",
+        "Recibida: " + fecha
+      );
+      fechaElemento.className = "muted";
+
+      agregarTexto(tarjeta, "p", carta.saludo || "");
+
+      const mensaje = agregarTexto(
+        tarjeta,
+        "p",
+        carta.mensaje || ""
+      );
+      mensaje.style.whiteSpace = "pre-wrap";
+
+      const tituloDeseos = agregarTexto(
+        tarjeta,
+        "strong",
+        "Lista de deseos:"
+      );
+      tituloDeseos.style.display = "block";
+      tituloDeseos.style.marginTop = "15px";
+
+      const lista = document.createElement("ul");
+      lista.className = "deseos";
+
+      const deseos = obtenerDeseos(carta.deseos);
+
+      if (deseos.length > 0) {
+        deseos.forEach(deseo => {
+          agregarTexto(lista, "li", String(deseo));
+        });
+      } else {
+        agregarTexto(lista, "li", "Sin deseos registrados.");
       }
 
-      mostrarPanel(true);
-      await cargarCartas();
+      tarjeta.appendChild(lista);
+
+      agregarTexto(
+        tarjeta,
+        "p",
+        "Diseño: " + (carta.tema || "Clásico")
+      );
+
+      // ELIMINAR CARTA
+      const botonEliminar = document.createElement("button");
+      botonEliminar.className = "delete-button";
+      botonEliminar.textContent = "Eliminar carta";
+
+      botonEliminar.addEventListener("click", async () => {
+        const confirmar = confirm(
+          "¿Seguro que deseas eliminar esta carta? Esta acción no se puede deshacer."
+        );
+
+        if (!confirmar) return;
+
+        botonEliminar.disabled = true;
+        botonEliminar.textContent = "Eliminando...";
+
+        const { error: errorEliminar } = await cliente
+          .from("cartas")
+          .delete()
+          .eq("id", carta.id);
+
+        if (errorEliminar) {
+          console.error(errorEliminar);
+          alert("No se pudo eliminar: " + errorEliminar.message);
+          botonEliminar.disabled = false;
+          botonEliminar.textContent = "Eliminar carta";
+          return;
+        }
+
+        await cargarCartas();
+      });
+
+      const acciones = document.createElement("div");
+      acciones.className = "acciones";
+      acciones.appendChild(botonEliminar);
+      tarjeta.appendChild(acciones);
+
+      listaCartas.appendChild(tarjeta);
+    });
+  }
+
+  // INICIAR SESIÓN
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const boton = document.getElementById("loginBtn");
+    boton.disabled = true;
+    boton.textContent = "Ingresando...";
+    mensajeLogin.textContent = "Verificando acceso...";
+
+    const correo = document.getElementById("correo").value.trim();
+    const contrasena = document.getElementById("contrasena").value;
+
+    const { error } = await cliente.auth.signInWithPassword({
+      email: correo,
+      password: contrasena
     });
 
-    document.getElementById("cerrarSesionBtn").addEventListener("click",
-      async () => {
-        await cliente.auth.signOut();
-        mostrarPanel(false);
-        listaCartas.replaceChildren();
-        loginForm.reset();
-      }
-    );
+    boton.disabled = false;
+    boton.textContent = "Iniciar sesión";
 
-    document.getElementById("actualizarBtn").addEventListener("click",
-      cargarCartas
-    );
-
-    async function iniciar() {
-      const { data } = await cliente.auth.getSession();
-
-      if (data.session) {
-        mostrarPanel(true);
-        await cargarCartas();
-      } else {
-        mostrarPanel(false);
-      }
+    if (error) {
+      console.error(error);
+      mensajeLogin.textContent =
+        "No se pudo iniciar sesión: " + error.message;
+      return;
     }
 
-    iniciar();
-  </script>
+    mensajeLogin.textContent = "";
+    mostrarPanel(true);
+    await cargarCartas();
+  });
+
+  // CERRAR SESIÓN
+  document.getElementById("cerrarSesionBtn")
+    .addEventListener("click", async () => {
+      await cliente.auth.signOut();
+      mostrarPanel(false);
+      listaCartas.replaceChildren();
+      loginForm.reset();
+      mensajeLogin.textContent = "Sesión cerrada.";
+    });
+
+  // ACTUALIZAR
+  document.getElementById("actualizarBtn")
+    .addEventListener("click", cargarCartas);
+
+  // COMPROBAR SESIÓN AL ABRIR
+  async function iniciar() {
+    const { data, error } = await cliente.auth.getSession();
+
+    if (error) {
+      mensajeLogin.textContent = "No se pudo comprobar la sesión.";
+      return;
+    }
+
+    if (data.session) {
+      mostrarPanel(true);
+      await cargarCartas();
+    } else {
+      mostrarPanel(false);
+    }
+  }
+
+  iniciar();
+</script>
+
 </body>
 </html>
+
