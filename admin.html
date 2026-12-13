@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -8,7 +9,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -33,14 +36,19 @@
     }
 
     header h1 {
-      color: #fff;
+      color: white;
       font-family: Georgia, serif;
       margin: 0 0 8px;
     }
 
-    header p { color: #e6dfc9; margin: 0; }
+    header p {
+      color: #e6dfc9;
+      margin: 0;
+    }
 
-    h2 { color: #174b3b; }
+    h2 {
+      color: #174b3b;
+    }
 
     .panel {
       padding: 25px;
@@ -75,10 +83,30 @@
       cursor: not-allowed;
     }
 
-    button:hover:not(:disabled) { opacity: .85; }
+    button:hover:not(:disabled) {
+      opacity: .85;
+    }
 
-    .delete-button { background: #a52d38; }
-    .secondary { background: #e9e5da; color: #30332f; }
+    .delete-button {
+      background: #a52d38;
+    }
+
+    .secondary {
+      background: #e9e5da;
+      color: #30332f;
+    }
+
+    .copy-button {
+      background: #315b85;
+    }
+
+    .image-button {
+      background: #8b6330;
+    }
+
+    .pdf-button {
+      background: #a52d38;
+    }
 
     .letter {
       padding: 22px;
@@ -94,10 +122,18 @@
       margin-top: 0;
     }
 
-    .letter p { line-height: 1.6; }
+    .letter p {
+      line-height: 1.6;
+    }
 
-    .muted { color: #777; font-size: 13px; }
-    .hidden { display: none !important; }
+    .muted {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
 
     #mensajeLogin, #mensajeEstado {
       margin-top: 12px;
@@ -130,11 +166,102 @@
       color: #777;
     }
 
+    .letter-export {
+      padding: 30px;
+      border: 2px solid #c9a765;
+      border-radius: 12px;
+      background: #fffdf7;
+      color: #30332f;
+      font-family: Georgia, serif;
+      line-height: 1.8;
+    }
+
+    .letter-export h2 {
+      color: #174b3b;
+      text-align: center;
+      margin-top: 0;
+    }
+
+    .letter-export .export-decoration {
+      text-align: center;
+      color: #b18a43;
+      font-size: 23px;
+    }
+
+    .letter-export .export-name {
+      text-align: center;
+      color: #9d3940;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .letter-export .export-message {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .letter-export .export-signature {
+      text-align: right;
+      color: #174b3b;
+      font-style: italic;
+    }
+
+    .letter-export ul {
+      padding-left: 25px;
+    }
+
+    .tema-nieve {
+      background: #243b61;
+      color: white;
+      border-color: #a8c5e8;
+    }
+
+    .tema-nieve h2,
+    .tema-nieve .export-name,
+    .tema-nieve .export-signature {
+      color: #fff;
+    }
+
+    .tema-dulce {
+      background: #fff0ec;
+      color: #754b50;
+      border-color: #e7b8b9;
+    }
+
+    .tema-dulce h2 {
+      color: #a34e5b;
+    }
+
+    .tema-dulce .export-name {
+      color: #9d3940;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
     footer {
       text-align: center;
       color: #888;
       font-size: 12px;
       padding: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .panel {
+        padding: 18px;
+      }
+
+      .letter-export {
+        padding: 20px;
+      }
+
+      .export-actions button {
+        flex: 1 1 100%;
+      }
     }
   </style>
 </head>
@@ -177,7 +304,9 @@
       <div class="topbar">
         <div>
           <h2>Cartas recibidas 🎁</h2>
-          <p class="muted">Consulta y administra las cartas.</p>
+          <p class="muted">
+            Consulta, comparte y administra las cartas.
+          </p>
         </div>
 
         <div class="acciones">
@@ -254,6 +383,249 @@
     return [];
   }
 
+  // CARGAR BIBLIOTECAS PARA IMAGEN Y PDF
+  function cargarBiblioteca(url) {
+    return new Promise((resolve, reject) => {
+      const existente = document.querySelector(
+        'script[src="' + url + '"]'
+      );
+
+      if (existente) {
+        if (existente.dataset.loaded === "true") {
+          resolve();
+        } else {
+          existente.addEventListener("load", resolve, { once: true });
+          existente.addEventListener("error", reject, { once: true });
+        }
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = url;
+
+      script.onload = () => {
+        script.dataset.loaded = "true";
+        resolve();
+      };
+
+      script.onerror = () => reject(
+        new Error("No se pudo cargar una herramienta de descarga.")
+      );
+
+      document.head.appendChild(script);
+    });
+  }
+
+  async function prepararImagen(contenido) {
+    await cargarBiblioteca(
+      "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+    );
+
+    return await html2canvas(contenido, {
+      scale: 2,
+      backgroundColor: null,
+      useCORS: true,
+      logging: false
+    });
+  }
+
+  function nombreArchivo(nombre) {
+    return (nombre || "carta-santa")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .substring(0, 60);
+  }
+
+  // COPIAR TEXTO
+  async function copiarCarta(carta) {
+    const deseos = obtenerDeseos(carta.deseos);
+
+    const texto = [
+      carta.saludo || "Querido Santa:",
+      "",
+      carta.mensaje || "",
+      "",
+      "Mis deseos:",
+      ...(deseos.length
+        ? deseos.map((deseo, i) => (i + 1) + ". " + deseo)
+        : ["Sin deseos registrados."]),
+      "",
+      "Con cariño,",
+      carta.nombre || ""
+    ].join("\n");
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(texto);
+      } else {
+        const auxiliar = document.createElement("textarea");
+        auxiliar.value = texto;
+        auxiliar.style.position = "fixed";
+        auxiliar.style.opacity = "0";
+        document.body.appendChild(auxiliar);
+        auxiliar.select();
+
+        const correcto = document.execCommand("copy");
+        auxiliar.remove();
+
+        if (!correcto) throw new Error("No se pudo copiar.");
+      }
+
+      alert("¡Carta copiada! Ya puedes pegarla y enviarla. 🎄");
+
+    } catch (error) {
+      console.error(error);
+      alert("No se pudo copiar. Inténtalo nuevamente.");
+    }
+  }
+
+  // DESCARGAR IMAGEN
+  async function descargarImagen(contenido, nombre) {
+    try {
+      const canvas = await prepararImagen(contenido);
+
+      const enlace = document.createElement("a");
+      enlace.download = nombreArchivo(nombre) + "-carta.png";
+      enlace.href = canvas.toDataURL("image/png");
+
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+
+    } catch (error) {
+      console.error(error);
+      alert("No se pudo generar la imagen. Comprueba tu conexión.");
+    }
+  }
+
+  // DESCARGAR PDF
+  async function descargarPDF(contenido, nombre) {
+    try {
+      const canvas = await prepararImagen(contenido);
+
+      await cargarBiblioteca(
+        "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+      );
+
+      const { jsPDF } = window.jspdf;
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4"
+      });
+
+      const margen = 12;
+      const anchoPagina = 210;
+      const altoPagina = 297;
+
+      const ancho = anchoPagina - margen * 2;
+      const alto = canvas.height * ancho / canvas.width;
+
+      const imagen = canvas.toDataURL("image/png");
+
+      let posicion = 0;
+      let alturaRestante = alto;
+
+      while (alturaRestante > 0) {
+        if (posicion > 0) {
+          pdf.addPage();
+        }
+
+        pdf.addImage(
+          imagen,
+          "PNG",
+          margen,
+          margen - posicion,
+          ancho,
+          alto
+        );
+
+        posicion += altoPagina - margen * 2;
+        alturaRestante -= altoPagina - margen * 2;
+      }
+
+      pdf.save(nombreArchivo(nombre) + "-carta.pdf");
+
+    } catch (error) {
+      console.error(error);
+      alert("No se pudo generar el PDF. Comprueba tu conexión.");
+    }
+  }
+
+  // CONSTRUIR CARTA PARA EXPORTAR
+  function crearCartaExportable(carta) {
+    const contenido = document.createElement("div");
+    contenido.className = "letter-export";
+
+    if (carta.tema === "nieve") {
+      contenido.classList.add("tema-nieve");
+    } else if (carta.tema === "dulce") {
+      contenido.classList.add("tema-dulce");
+    }
+
+    agregarTexto(contenido, "div", "✦ ✧ ✦").className =
+      "export-decoration";
+
+    agregarTexto(
+      contenido,
+      "h2",
+      "Una carta para Santa 🎅"
+    );
+
+    agregarTexto(
+      contenido,
+      "p",
+      carta.saludo || "Querido Santa:"
+    );
+
+    agregarTexto(
+      contenido,
+      "p",
+      carta.nombre || "Sin nombre"
+    ).className = "export-name";
+
+    agregarTexto(
+      contenido,
+      "p",
+      carta.mensaje || ""
+    ).className = "export-message";
+
+    agregarTexto(
+      contenido,
+      "strong",
+      "Mis deseos:"
+    );
+
+    const lista = document.createElement("ul");
+    const deseos = obtenerDeseos(carta.deseos);
+
+    if (deseos.length) {
+      deseos.forEach(deseo => {
+        agregarTexto(lista, "li", String(deseo));
+      });
+    } else {
+      agregarTexto(lista, "li", "Sin deseos registrados.");
+    }
+
+    contenido.appendChild(lista);
+
+    agregarTexto(
+      contenido,
+      "p",
+      "Con cariño ❤️"
+    ).className = "export-signature";
+
+    agregarTexto(
+      contenido,
+      "div",
+      "🎄 ❄ 🎁"
+    ).className = "export-decoration";
+
+    return contenido;
+  }
+
   // CARGAR CARTAS
   async function cargarCartas() {
     listaCartas.replaceChildren();
@@ -265,7 +637,8 @@
 
     if (sesionError || !sesionData.session) {
       mostrarPanel(false);
-      mensajeEstado.textContent = "Tu sesión terminó. Inicia sesión nuevamente.";
+      mensajeEstado.textContent =
+        "Tu sesión terminó. Inicia sesión nuevamente.";
       return;
     }
 
@@ -277,18 +650,15 @@
     if (error) {
       console.error("Error al cargar:", error);
       contador.textContent = "No se pudieron cargar las cartas.";
-      mensajeEstado.textContent =
-        "Error: " + error.message;
+      mensajeEstado.textContent = "Error: " + error.message;
       return;
     }
 
-    contador.textContent =
-      "Cartas recibidas: " + data.length;
+    contador.textContent = "Cartas recibidas: " + data.length;
 
-    mensajeEstado.textContent =
-      data.length > 0
-        ? "Cartas cargadas correctamente."
-        : "Todavía no hay cartas recibidas.";
+    mensajeEstado.textContent = data.length > 0
+      ? "Cartas cargadas correctamente."
+      : "Todavía no hay cartas recibidas.";
 
     if (data.length === 0) {
       const vacio = document.createElement("div");
@@ -312,55 +682,67 @@
         ? new Date(carta.creada_en).toLocaleString("es-MX")
         : "Fecha no disponible";
 
-      const fechaElemento = agregarTexto(
-        tarjeta,
-        "p",
-        "Recibida: " + fecha
-      );
-      fechaElemento.className = "muted";
-
-      agregarTexto(tarjeta, "p", carta.saludo || "");
-
-      const mensaje = agregarTexto(
-        tarjeta,
-        "p",
-        carta.mensaje || ""
-      );
-      mensaje.style.whiteSpace = "pre-wrap";
-
-      const tituloDeseos = agregarTexto(
-        tarjeta,
-        "strong",
-        "Lista de deseos:"
-      );
-      tituloDeseos.style.display = "block";
-      tituloDeseos.style.marginTop = "15px";
-
-      const lista = document.createElement("ul");
-      lista.className = "deseos";
-
-      const deseos = obtenerDeseos(carta.deseos);
-
-      if (deseos.length > 0) {
-        deseos.forEach(deseo => {
-          agregarTexto(lista, "li", String(deseo));
-        });
-      } else {
-        agregarTexto(lista, "li", "Sin deseos registrados.");
-      }
-
-      tarjeta.appendChild(lista);
-
       agregarTexto(
         tarjeta,
         "p",
-        "Diseño: " + (carta.tema || "Clásico")
-      );
+        "Recibida: " + fecha
+      ).className = "muted";
+
+      // CONTENIDO QUE SE DESCARGARÁ
+      const contenido = crearCartaExportable(carta);
+      tarjeta.appendChild(contenido);
+
+      // BOTONES PARA COMPARTIR
+      const acciones = document.createElement("div");
+      acciones.className = "export-actions";
+
+      const botonCopiar = document.createElement("button");
+      botonCopiar.className = "copy-button";
+      botonCopiar.textContent = "📋 Copiar texto";
+
+      botonCopiar.addEventListener("click", () => {
+        copiarCarta(carta);
+      });
+
+      const botonImagen = document.createElement("button");
+      botonImagen.className = "image-button";
+      botonImagen.textContent = "🖼️ Descargar imagen";
+
+      botonImagen.addEventListener("click", async () => {
+        botonImagen.disabled = true;
+        botonImagen.textContent = "Generando imagen...";
+
+        await descargarImagen(contenido, carta.nombre);
+
+        botonImagen.disabled = false;
+        botonImagen.textContent = "🖼️ Descargar imagen";
+      });
+
+      const botonPDF = document.createElement("button");
+      botonPDF.className = "pdf-button";
+      botonPDF.textContent = "📄 Descargar PDF";
+
+      botonPDF.addEventListener("click", async () => {
+        botonPDF.disabled = true;
+        botonPDF.textContent = "Generando PDF...";
+
+        await descargarPDF(contenido, carta.nombre);
+
+        botonPDF.disabled = false;
+        botonPDF.textContent = "📄 Descargar PDF";
+      });
+
+      acciones.appendChild(botonCopiar);
+      acciones.appendChild(botonImagen);
+      acciones.appendChild(botonPDF);
+
+      tarjeta.appendChild(acciones);
 
       // ELIMINAR CARTA
       const botonEliminar = document.createElement("button");
       botonEliminar.className = "delete-button";
       botonEliminar.textContent = "Eliminar carta";
+      botonEliminar.style.marginTop = "15px";
 
       botonEliminar.addEventListener("click", async () => {
         const confirmar = confirm(
@@ -388,11 +770,7 @@
         await cargarCartas();
       });
 
-      const acciones = document.createElement("div");
-      acciones.className = "acciones";
-      acciones.appendChild(botonEliminar);
-      tarjeta.appendChild(acciones);
-
+      tarjeta.appendChild(botonEliminar);
       listaCartas.appendChild(tarjeta);
     });
   }
@@ -407,26 +785,30 @@
     mensajeLogin.textContent = "Verificando acceso...";
 
     const correo = document.getElementById("correo").value.trim();
-    const contrasena = document.getElementById("contrasena").value;
+    const contrasena =
+      document.getElementById("contrasena").value;
 
-    const { error } = await cliente.auth.signInWithPassword({
-      email: correo,
-      password: contrasena
-    });
+    try {
+      const { error } = await cliente.auth.signInWithPassword({
+        email: correo,
+        password: contrasena
+      });
 
-    boton.disabled = false;
-    boton.textContent = "Iniciar sesión";
+      if (error) throw error;
 
-    if (error) {
+      mensajeLogin.textContent = "";
+      mostrarPanel(true);
+      await cargarCartas();
+
+    } catch (error) {
       console.error(error);
       mensajeLogin.textContent =
         "No se pudo iniciar sesión: " + error.message;
-      return;
-    }
 
-    mensajeLogin.textContent = "";
-    mostrarPanel(true);
-    await cargarCartas();
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "Iniciar sesión";
+    }
   });
 
   // CERRAR SESIÓN
@@ -443,20 +825,25 @@
   document.getElementById("actualizarBtn")
     .addEventListener("click", cargarCartas);
 
-  // COMPROBAR SESIÓN AL ABRIR
+  // COMPROBAR SESIÓN
   async function iniciar() {
-    const { data, error } = await cliente.auth.getSession();
+    try {
+      const { data, error } = await cliente.auth.getSession();
 
-    if (error) {
-      mensajeLogin.textContent = "No se pudo comprobar la sesión.";
-      return;
-    }
+      if (error) throw error;
 
-    if (data.session) {
-      mostrarPanel(true);
-      await cargarCartas();
-    } else {
+      if (data.session) {
+        mostrarPanel(true);
+        await cargarCartas();
+      } else {
+        mostrarPanel(false);
+      }
+
+    } catch (error) {
+      console.error(error);
       mostrarPanel(false);
+      mensajeLogin.textContent =
+        "No se pudo conectar con Supabase: " + error.message;
     }
   }
 
@@ -465,4 +852,3 @@
 
 </body>
 </html>
-
