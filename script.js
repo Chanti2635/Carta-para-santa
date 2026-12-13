@@ -2,15 +2,13 @@
 const SUPABASE_URL = "https://yaovxwbmyrzgemrciupf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Q8uFjhhojcHQ3ubEzOL9og_NysaY9eY";
 
-// Supabase se inicializa cuando se necesita.
-// Así, un fallo de conexión no bloquea la vista previa.
 let supabaseClient = null;
 
 function obtenerCliente() {
   if (supabaseClient) return supabaseClient;
 
-  if (!window.supabase || !window.supabase.createClient) {
-    throw new Error("No se pudo cargar la conexión con Supabase.");
+  if (!window.supabase?.createClient) {
+    throw new Error("No se pudo cargar Supabase.");
   }
 
   supabaseClient = window.supabase.createClient(
@@ -21,7 +19,6 @@ function obtenerCliente() {
   return supabaseClient;
 }
 
-// Elementos del formulario
 const form = document.getElementById("cartaForm");
 const nombre = document.getElementById("nombre");
 const saludo = document.getElementById("saludo");
@@ -37,8 +34,8 @@ const vistaCarta = document.getElementById("vistaCarta");
 
 const estadoEnvio = document.getElementById("estadoEnvio");
 const enviarBtn = document.getElementById("enviarBtn");
+const descargarBtn = document.getElementById("descargarBtn");
 
-// Actualizar la vista previa
 function actualizarVista() {
   previewNombre.textContent =
     nombre.value.trim() || "Tu nombre aparecerá aquí";
@@ -57,7 +54,7 @@ function actualizarVista() {
     .filter(Boolean)
     .slice(0, 8);
 
-  if (listaDeseos.length === 0) {
+  if (!listaDeseos.length) {
     const li = document.createElement("li");
     li.textContent = "Tus deseos aparecerán aquí.";
     previewDeseos.appendChild(li);
@@ -72,13 +69,26 @@ function actualizarVista() {
   vistaCarta.className = "letter-preview " + tema.value;
 }
 
-// Escuchar cambios en los campos
 [nombre, saludo, mensaje, deseos, tema].forEach(elemento => {
   elemento.addEventListener("input", actualizarVista);
   elemento.addEventListener("change", actualizarVista);
 });
 
-// Enviar carta a Supabase
+async function cargarHtml2Canvas() {
+  if (window.html2canvas) return;
+
+  await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+    script.onload = resolve;
+    script.onerror = () => reject(
+      new Error("No se pudo cargar el generador de imágenes.")
+    );
+    document.head.appendChild(script);
+  });
+}
+
+// ENVIAR CARTA
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -117,9 +127,7 @@ form.addEventListener("submit", async event => {
 
     if (error) throw error;
 
-    estadoEnvio.textContent =
-      "¡Tu carta se envió correctamente! 🎄";
-
+    estadoEnvio.textContent = "¡Tu carta se envió correctamente! 🎄";
     estadoEnvio.style.color = "#176b45";
 
     form.reset();
@@ -128,13 +136,9 @@ form.addEventListener("submit", async event => {
     actualizarVista();
 
   } catch (error) {
-    console.error("Error al enviar la carta:", error);
-
+    console.error(error);
     estadoEnvio.textContent =
-      error.message === "No se pudo cargar la conexión con Supabase."
-        ? "No se pudo conectar. Comprueba tu conexión a internet."
-        : "No se pudo enviar la carta. Revisa la conexión y los permisos.";
-
+      "No se pudo enviar la carta. Comprueba tu conexión e inténtalo nuevamente.";
     estadoEnvio.style.color = "#a52d38";
 
   } finally {
@@ -143,7 +147,7 @@ form.addEventListener("submit", async event => {
   }
 });
 
-// Limpiar formulario
+// LIMPIAR
 document.getElementById("limpiarBtn").addEventListener("click", () => {
   form.reset();
   saludo.value = "Querido Santa:";
@@ -152,87 +156,49 @@ document.getElementById("limpiarBtn").addEventListener("click", () => {
   actualizarVista();
 });
 
-// Imprimir o guardar como PDF
+// IMPRIMIR / GUARDAR PDF
 document.getElementById("imprimirBtn").addEventListener("click", () => {
   window.print();
 });
 
-// Descargar carta
-document.getElementById("descargarBtn").addEventListener("click", () => {
-  const contenido = vistaCarta.innerHTML;
+// DESCARGAR IMAGEN PNG
+descargarBtn.addEventListener("click", async () => {
+  descargarBtn.disabled = true;
+  descargarBtn.textContent = "Preparando imagen...";
 
-  const documento = `
-    <!DOCTYPE html>
-    <html lang="es">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-      <title>Mi carta para Santa</title>
-      <style>
-        body {
-          font-family: Georgia, serif;
-          padding: 25px;
-          background: #f8f2e7;
-        }
-        .carta {
-          max-width: 650px;
-          margin: 20px auto;
-          padding: 35px;
-          border: 1px solid #c9a765;
-          background: #fffdf7;
-          line-height: 1.9;
-          overflow-wrap: anywhere;
-        }
-        .nieve {
-          background: #243b61;
-          color: white;
-        }
-        .dulce {
-          background: #fff0ec;
-          color: #754b50;
-        }
-        h3 { color: #9d3940; }
-      </style>
-    </head>
-    <body>
-      <article class="carta ${tema.value}">
-        ${contenido}
-      </article>
-    </body>
-    </html>
-  `;
+  try {
+    await cargarHtml2Canvas();
 
-  const archivo = new Blob(
-    [documento],
-    { type: "text/html;charset=utf-8" }
-  );
+    const canvas = await window.html2canvas(vistaCarta, {
+      scale: 2,
+      backgroundColor: null,
+      useCORS: true
+    });
 
-  const url = URL.createObjectURL(archivo);
-
-  // En iPhone se abre la carta para poder guardarla o compartirla.
-  const esIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-  if (esIOS) {
-    const nuevaVentana = window.open(url, "_blank");
-
-    if (!nuevaVentana) {
-      estadoEnvio.textContent =
-        "Permite abrir ventanas para guardar tu carta.";
-      estadoEnvio.style.color = "#a52d38";
-    }
-
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  } else {
     const enlace = document.createElement("a");
-    enlace.href = url;
-    enlace.download = "mi-carta-para-santa.html";
+    const nombreArchivo = (nombre.value.trim() || "mi-carta")
+      .replace(/[^a-z0-9áéíóúñ_-]/gi, "_");
+
+    enlace.download = nombreArchivo + "-carta-santa.png";
+    enlace.href = canvas.toDataURL("image/png");
+
     document.body.appendChild(enlace);
     enlace.click();
     enlace.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    estadoEnvio.textContent = "¡Tu imagen está lista! 🎄";
+    estadoEnvio.style.color = "#176b45";
+
+  } catch (error) {
+    console.error(error);
+    estadoEnvio.textContent =
+      "No se pudo generar la imagen. Comprueba tu conexión e inténtalo nuevamente.";
+    estadoEnvio.style.color = "#a52d38";
+
+  } finally {
+    descargarBtn.disabled = false;
+    descargarBtn.textContent = "Descargar carta";
   }
 });
 
-// Inicializar vista previa al abrir la página
 actualizarVista();
